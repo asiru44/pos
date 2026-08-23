@@ -1,0 +1,545 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'; min-height: 15.0px}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px '.AppleSystemUIFontMonospaced'}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px '.AppleSystemUIFontMonospaced'; min-height: 15.0px}
+  </style>
+</head>
+<body>
+<p class="p1"><br></p>
+<p class="p2">&lt;!DOCTYPE html&gt;</p>
+<p class="p2">&lt;html lang="bn"&gt;</p>
+<p class="p2">&lt;head&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;title&gt;তুলা ঘর ঠাকুরগাঁও - POS সিস্টেম&lt;/title&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- Tailwind CSS CDN --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- FontAwesome for Icons --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>tailwind.config = {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>theme: {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>extend: {</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>colors: {</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>brand: { 500: '#059669', 600: '#047857' }</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p2">&lt;/head&gt;</p>
+<p class="p2">&lt;body class="bg-gray-50 font-sans text-gray-800"&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- Top Navigation --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;header class="bg-brand-600 text-white shadow-md sticky top-0 z-50"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center space-x-3"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;i class="fa-solid fa-store text-2xl"&gt;&lt;/i&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;h1 class="text-xl font-bold"&gt;তুলা ঘর ঠাকুরগাঁও&lt;/h1&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p class="text-xs text-emerald-100"&gt;প্রফেশনাল বেডিং ও হোম টেক্সটাইল POS&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center space-x-4"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;span id="currentUserRole" class="bg-emerald-700 px-3 py-1 rounded text-sm font-medium"&gt;রোল: এডমিন (Admin)&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="switchRole()" class="bg-white text-brand-600 px-3 py-1 rounded text-sm font-semibold shadow hover:bg-gray-100"&gt;রোল বদলান&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- Main Dashboard Container --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6"&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;!-- Left Column: POS / Billing Section (7 Cols) --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;section class="lg:col-span-7 bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="flex justify-between items-center mb-4 border-b pb-3"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;h2 class="text-lg font-bold text-gray-700"&gt;&lt;i class="fa-solid fa-cash-register mr-2 text-brand-600"&gt;&lt;/i&gt;নতুন বিক্রি / ইনভয়েস&lt;/h2&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs bg-emerald-50 text-brand-600 px-2 py-1 rounded font-medium"&gt;তারিখ: &lt;span id="currentDate"&gt;&lt;/span&gt;&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;!-- Product Selection &amp; Cart Controls --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;label class="block text-sm font-medium text-gray-600 mb-1"&gt;পণ্য নির্বাচন করুন&lt;/label&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;select id="productSelect" class="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" onchange="addProductToCart()"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;option value=""&gt;-- পণ্য সিলেক্ট করুন --&lt;/option&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/select&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;label class="block text-sm font-medium text-gray-600 mb-1"&gt;কাস্টমার সিলেক্ট করুন&lt;/label&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;select id="customerSelect" class="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;option value=""&gt;-- ওয়াকিং কাস্টমার --&lt;/option&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/select&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;!-- Cart Table --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="overflow-x-auto mb-4 max-h-60 overflow-y-auto"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;table class="w-full text-left border-collapse text-sm"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;tr class="bg-gray-100 text-gray-600 uppercase text-xs"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;পণ্যের নাম&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;পরিমাণ&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;দর (টাকা)&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;মোট&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2 text-center"&gt;মুছে ফেলুন&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;/tr&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;tbody id="cartTableBody"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;!-- Dynamically added items --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/tbody&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Bill Summary &amp; Checkout --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="bg-gray-50 p-4 rounded-lg border"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="flex justify-between mb-2 text-sm"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span&gt;উপমোট (Subtotal):&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span id="subTotal" class="font-bold"&gt;৳0.00&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="flex justify-between mb-2 text-sm items-center"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span&gt;ডিসকাউন্ট (Discount):&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;input type="number" id="discountInput" value="0" class="w-24 border rounded p-1 text-right text-sm" oninput="calculateTotal()"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="flex justify-between mb-3 text-base font-bold text-gray-800 border-t pt-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span&gt;সর্বমোট প্রদেয় (Total):&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;span id="grandTotal" class="text-brand-600"&gt;৳0.00&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="grid grid-cols-2 gap-3 mb-3"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;label class="block text-xs font-medium text-gray-600 mb-1"&gt;নগদ প্রদান (Paid)&lt;/label&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;input type="number" id="paidInput" value="0" class="w-full border rounded p-2 text-sm" oninput="calculateTotal()"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;label class="block text-xs font-medium text-gray-600 mb-1"&gt;বাকি (Due)&lt;/label&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;input type="number" id="dueInput" value="0" readonly class="w-full border rounded bg-gray-100 p-2 text-sm text-red-600 font-bold"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="completeSale()" class="w-full bg-brand-600 text-white py-2.5 rounded-lg font-semibold shadow hover:bg-brand-500 transition duration-200"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;i class="fa-solid fa-print mr-2"&gt;&lt;/i&gt; বিক্রি সম্পন্ন করুন ও ইনভয়েস তৈরি করুন</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;!-- Right Column: Management Tabs (5 Cols) --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;section class="lg:col-span-5 bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Tabs Header --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="flex border-b mb-4 text-sm font-semibold"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="switchTab('inventory')" id="tabBtnInventory" class="pb-2 px-3 border-b-2 border-brand-600 text-brand-600"&gt;স্টক ম্যানেজমেন্ট&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="switchTab('customers')" id="tabBtnCustomers" class="pb-2 px-3 border-b-2 border-transparent text-gray-500"&gt;কাস্টমার&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="switchTab('sales')" id="tabBtnSales" class="pb-2 px-3 border-b-2 border-transparent text-gray-500"&gt;বিক্রির ইতিহাস&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Tab 1: Inventory --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div id="tabInventory" class="tab-content flex-col flex-grow"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="mb-3 bg-gray-50 p-3 rounded border"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-xs font-bold text-gray-700 uppercase mb-2"&gt;নতুন পণ্য যুক্ত করুন&lt;/h3&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;input type="text" id="newProdName" placeholder="পণ্যের নাম (যেমন: কমফোর্টার)" class="w-full border rounded p-1.5 text-xs mb-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div class="grid grid-cols-2 gap-2 mb-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;input type="number" id="newProdPrice" placeholder="মূল্য (৳)" class="border rounded p-1.5 text-xs"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;input type="number" id="newProdStock" placeholder="স্টক পরিমাণ" class="border rounded p-1.5 text-xs"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;button onclick="addNewProduct()" class="w-full bg-gray-800 text-white py-1.5 rounded text-xs font-medium hover:bg-gray-700"&gt;পণ্য সেভ করুন&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="overflow-y-auto max-h-56"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;table class="w-full text-xs text-left"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;tr class="bg-gray-100 text-gray-600"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;নাম&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;দাম&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;স্টক&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;অ্যাকশন&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;/tr&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;tbody id="inventoryTableBody"&gt;&lt;/tbody&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Tab 2: Customers --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div id="tabCustomers" class="tab-content hidden flex-col flex-grow"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="mb-3 bg-gray-50 p-3 rounded border"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-xs font-bold text-gray-700 uppercase mb-2"&gt;নতুন কাস্টমার যোগ করুন&lt;/h3&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;input type="text" id="getCustName" placeholder="কাস্টমারের নাম" class="w-full border rounded p-1.5 text-xs mb-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;input type="text" id="getCustPhone" placeholder="মোবাইল নম্বর" class="w-full border rounded p-1.5 text-xs mb-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;input type="text" id="getCustImage" placeholder="ছবির লিংক (URL বা নাম)" class="w-full border rounded p-1.5 text-xs mb-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;button onclick="addNewCustomer()" class="w-full bg-gray-800 text-white py-1.5 rounded text-xs font-medium hover:bg-gray-700"&gt;কাস্টমার সেভ করুন&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="overflow-y-auto max-h-56"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div id="customerCardsContainer" class="space-y-2"&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Tab 3: Sales History --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div id="tabSales" class="tab-content hidden flex-col flex-grow"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="overflow-y-auto max-h-96"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;table class="w-full text-xs text-left"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;tr class="bg-gray-100 text-gray-600"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;ইনভয়েস&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;কাস্টমার&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;মোট&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;বাকি&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;th class="p-2"&gt;অ্যাকশন&lt;/th&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;/tr&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;tbody id="salesTableBody"&gt;&lt;/tbody&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/main&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- Modal for Invoice Print &amp; Custom Message --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;div id="invoiceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6 relative"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;button onclick="closeModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600"&gt;&lt;i class="fa-solid fa-xmark text-xl"&gt;&lt;/i&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div id="invoicePrintArea" class="text-center mb-4 border-b pb-4"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;h2 class="text-xl font-extrabold text-brand-600"&gt;তুলা ঘর ঠাকুরগাঁও&lt;/h2&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;p class="text-xs text-gray-500"&gt;হোম টেক্সটাইল ও বেডিং সামগ্রী বিক্রেতা&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;p class="text-xs text-gray-400 mt-1"&gt;তারিখ: &lt;span id="invModalDate"&gt;&lt;/span&gt; | ইনভয়েস: &lt;span id="invModalId"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div id="invModalCustomer" class="text-xs font-medium mt-2 bg-gray-50 p-1.5 rounded"&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="mt-3 text-left"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;table class="w-full text-xs"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;tr class="border-b"&gt;&lt;th class="py-1"&gt;পণ্য&lt;/th&gt;&lt;th class="py-1"&gt;পরিমাণ&lt;/th&gt;&lt;th class="py-1 text-right"&gt;মূল্য&lt;/th&gt;&lt;/tr&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;tbody id="invModalItems"&gt;&lt;/tbody&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;div class="mt-3 text-right text-xs space-y-1 border-t pt-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p&gt;উপমোট: &lt;span id="invModalSubTotal"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p&gt;ডিসকাউন্ট: &lt;span id="invModalDiscount"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p class="font-bold text-sm"&gt;সর্বমোট: &lt;span id="invModalGrandTotal"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p&gt;পরিশোধিত: &lt;span id="invModalPaid"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;p class="text-red-600 font-semibold"&gt;বাকি: &lt;span id="invModalDue"&gt;&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;!-- Message Send Action --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="flex space-x-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="sendWhatsAppMessage()" class="flex-1 bg-emerald-600 text-white py-2 rounded text-xs font-semibold hover:bg-emerald-500 flex justify-center items-center"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;i class="fa-brands fa-whatsapp mr-1 text-sm"&gt;&lt;/i&gt; WhatsApp এ পাঠান</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;button onclick="window.print()" class="bg-gray-800 text-white px-4 py-2 rounded text-xs font-semibold hover:bg-gray-700"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;i class="fa-solid fa-print"&gt;&lt;/i&gt; প্রিন্ট</p>
+<p class="p2"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;!-- JavaScript Logic --&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>let products = JSON.parse(localStorage.getItem('tula_products')) || [</p>
+<p class="p2"><span class="Apple-converted-space">            </span>{ id: 1, name: 'কিং সাইজ সুতি বেডশিট', price: 1200, stock: 15 },</p>
+<p class="p2"><span class="Apple-converted-space">            </span>{ id: 2, name: 'নরম ডাবল কম্বল', price: 2500, stock: 8 },</p>
+<p class="p2"><span class="Apple-converted-space">            </span>{ id: 3, name: 'তুলা ভর্তি আরামদায়ক তোশক', price: 1800, stock: 10 }</p>
+<p class="p2"><span class="Apple-converted-space">        </span>];</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>let customers = JSON.parse(localStorage.getItem('tula_customers')) || [</p>
+<p class="p2"><span class="Apple-converted-space">            </span>{ id: 1, name: 'রহিম মিয়া', phone: '01711112222', image: 'https://via.placeholder.com/40' },</p>
+<p class="p2"><span class="Apple-converted-space">            </span>{ id: 2, name: 'করিম আহমেদ', phone: '01822223333', image: 'https://via.placeholder.com/40' }</p>
+<p class="p2"><span class="Apple-converted-space">        </span>];</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>let sales = JSON.parse(localStorage.getItem('tula_sales')) || [];</p>
+<p class="p2"><span class="Apple-converted-space">        </span>let cart = [];</p>
+<p class="p2"><span class="Apple-converted-space">        </span>let currentRole = 'Admin';</p>
+<p class="p2"><span class="Apple-converted-space">        </span>let lastCreatedInvoice = null;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>document.getElementById('currentDate').innerText = new Date().toLocaleDateString('bn-BD');</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function saveData() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>localStorage.setItem('tula_products', JSON.stringify(products));</p>
+<p class="p2"><span class="Apple-converted-space">            </span>localStorage.setItem('tula_customers', JSON.stringify(customers));</p>
+<p class="p2"><span class="Apple-converted-space">            </span>localStorage.setItem('tula_sales', JSON.stringify(sales));</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function switchRole() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>currentRole = currentRole === 'Admin' ? 'Salesman' : 'Admin';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('currentUserRole').innerText = `রোল: ${currentRole} (${currentRole === 'Admin' ? 'এডমিন' : 'সেলসম্যান'})`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>alert(`রোল পরিবর্তিত হয়ে এখন '${currentRole}' হয়েছে।`);</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function renderApp() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let pSelect = document.getElementById('productSelect');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>pSelect.innerHTML = '&lt;option value=""&gt;-- পণ্য সিলেক্ট করুন --&lt;/option&gt;';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>products.forEach(p =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>pSelect.innerHTML += `&lt;option value="${p.id}"&gt;${p.name} (দাম: ৳${p.price}, স্টক: ${p.stock})&lt;/option&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let cSelect = document.getElementById('customerSelect');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>cSelect.innerHTML = '&lt;option value=""&gt;-- ওয়াকিং কাস্টমার --&lt;/option&gt;';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>customers.forEach(c =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>cSelect.innerHTML += `&lt;option value="${c.id}"&gt;${c.name} (${c.phone})&lt;/option&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let invBody = document.getElementById('inventoryTableBody');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>invBody.innerHTML = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>products.forEach(p =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>invBody.innerHTML += `</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;tr class="border-b"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;${p.name}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;৳${p.price}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;${p.stock}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700"&gt;&lt;i class="fa-solid fa-trash"&gt;&lt;/i&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/tr&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let custContainer = document.getElementById('customerCardsContainer');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>custContainer.innerHTML = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>customers.forEach(c =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>custContainer.innerHTML += `</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;div class="flex items-center justify-between bg-gray-50 p-2 rounded border text-xs"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;div class="flex items-center space-x-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;img src="${c.image || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;p class="font-bold"&gt;${c.name}&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                                </span>&lt;p class="text-gray-500"&gt;${c.phone}&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/div&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let salesBody = document.getElementById('salesTableBody');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>salesBody.innerHTML = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>sales.slice().reverse().forEach(s =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>salesBody.innerHTML += `</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;tr class="border-b"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2 font-medium"&gt;#${s.id}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;${s.customerName}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;৳${s.grandTotal}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2 text-red-600"&gt;৳${s.due}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                            </span>&lt;button onclick="viewInvoice(${s.id})" class="text-brand-600 hover:text-brand-800"&gt;&lt;i class="fa-solid fa-eye"&gt;&lt;/i&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/tr&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function addProductToCart() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let pId = document.getElementById('productSelect').value;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(!pId) return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let product = products.find(p =&gt; p.id == pId);</p>
+<p class="p3"><span class="Apple-converted-space">            </span></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let existingItem = cart.find(item =&gt; item.id == pId);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(existingItem) {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>existingItem.qty += 1;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('productSelect').value = "";</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderCart();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function renderCart() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let tbody = document.getElementById('cartTableBody');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>tbody.innerHTML = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let subtotal = 0;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart.forEach((item, index) =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>let total = item.price * item.qty;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>subtotal += total;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>tbody.innerHTML += `</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;tr class="border-b"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;${item.name}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;&lt;input type="number" value="${item.qty}" min="1" class="w-12 border rounded text-center text-xs" onchange="updateQty(${index}, this.value)"&gt;&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2"&gt;&lt;input type="number" value="${item.price}" class="w-20 border rounded text-xs" onchange="updatePrice(${index}, this.value)"&gt;&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2 font-medium"&gt;৳${total}&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span>&lt;td class="p-2 text-center"&gt;&lt;button onclick="removeFromCart(${index})" class="text-red-500"&gt;&lt;i class="fa-solid fa-trash"&gt;&lt;/i&gt;&lt;/button&gt;&lt;/td&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span>&lt;/tr&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('subTotal').innerText = `৳${subtotal}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>calculateTotal();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function updateQty(index, qty) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart[index].qty = parseInt(qty) || 1;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderCart();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function updatePrice(index, price) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart[index].price = parseFloat(price) || 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderCart();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function removeFromCart(index) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart.splice(index, 1);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderCart();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function calculateTotal() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let subtotal = cart.reduce((sum, item) =&gt; sum + (item.price * item.qty), 0);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let discount = parseFloat(document.getElementById('discountInput').value) || 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let grandTotal = Math.max(0, subtotal - discount);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let paid = parseFloat(document.getElementById('paidInput').value) || 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let due = Math.max(0, grandTotal - paid);</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('grandTotal').innerText = `৳${grandTotal}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('dueInput').value = due;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function completeSale() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(cart.length === 0) {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>alert('কার্টে কোনো পণ্য নেই!');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let subtotal = cart.reduce((sum, item) =&gt; sum + (item.price * item.qty), 0);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let discount = parseFloat(document.getElementById('discountInput').value) || 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let grandTotal = Math.max(0, subtotal - discount);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let paid = parseFloat(document.getElementById('paidInput').value) || 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let due = Math.max(0, grandTotal - paid);</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let cId = document.getElementById('customerSelect').value;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let cust = customers.find(c =&gt; c.id == cId) || { name: 'ওয়াকিং কাস্টমার', phone: 'N/A' };</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let newSale = {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>id: Date.now().toString().slice(-6),</p>
+<p class="p2"><span class="Apple-converted-space">                </span>date: new Date().toLocaleDateString('bn-BD'),</p>
+<p class="p2"><span class="Apple-converted-space">                </span>customerName: cust.name,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>customerPhone: cust.phone,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>items: [...cart],</p>
+<p class="p2"><span class="Apple-converted-space">                </span>subtotal,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>discount,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>grandTotal,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>paid,</p>
+<p class="p2"><span class="Apple-converted-space">                </span>due</p>
+<p class="p2"><span class="Apple-converted-space">            </span>};</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart.forEach(item =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>let p = products.find(prod =&gt; prod.id == item.id);</p>
+<p class="p2"><span class="Apple-converted-space">                </span>if(p) p.stock = Math.max(0, p.stock - item.qty);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>sales.push(newSale);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>saveData();</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>lastCreatedInvoice = newSale;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>showInvoiceModal(newSale);</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>cart = [];</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('discountInput').value = 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('paidInput').value = 0;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderCart();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderApp();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function showInvoiceModal(inv) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalDate').innerText = inv.date;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalId').innerText = inv.id;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalCustomer').innerText = `কাস্টমার: ${inv.customerName} (${inv.customerPhone})`;</p>
+<p class="p3"><span class="Apple-converted-space">            </span></p>
+<p class="p2"><span class="Apple-converted-space">            </span>let tbody = document.getElementById('invModalItems');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>tbody.innerHTML = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>inv.items.forEach(i =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>tbody.innerHTML += `&lt;tr&gt;&lt;td&gt;${i.name}&lt;/td&gt;&lt;td&gt;${i.qty}&lt;/td&gt;&lt;td class="text-right"&gt;৳${i.price * i.qty}&lt;/td&gt;&lt;/tr&gt;`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalSubTotal').innerText = `৳${inv.subtotal}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalDiscount').innerText = `৳${inv.discount}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalGrandTotal').innerText = `৳${inv.grandTotal}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalPaid').innerText = `৳${inv.paid}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invModalDue').innerText = `৳${inv.due}`;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invoiceModal').classList.remove('hidden');</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function viewInvoice(id) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let inv = sales.find(s =&gt; s.id == id);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(inv) {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>lastCreatedInvoice = inv;</p>
+<p class="p2"><span class="Apple-converted-space">                </span>showInvoiceModal(inv);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function closeModal() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('invoiceModal').classList.add('hidden');</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function sendWhatsAppMessage() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(!lastCreatedInvoice) return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let inv = lastCreatedInvoice;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let msg = `আসসালামু আলাইকুম ${inv.customerName},\nতুলা ঘর ঠাকুরগাঁও থেকে আপনার কেনাকাটার বিবরণ:\nইনভয়েস #${inv.id}\nমোট টাকা: ৳${inv.grandTotal}\nপরিশোধিত: ৳${inv.paid}\nবাকি: ৳${inv.due}\nধন্যবাদ আবার আসবেন!`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let url = `https://wa.me/88${inv.customerPhone}?text=${encodeURIComponent(msg)}`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>window.open(url, '_blank');</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function addNewProduct() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(currentRole !== 'Admin') {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>alert('দুঃখিত! শুধুমাত্র এডমিন নতুন পণ্য যুক্ত করতে পারেন।');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let name = document.getElementById('newProdName').value;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let price = parseFloat(document.getElementById('newProdPrice').value);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let stock = parseInt(document.getElementById('newProdStock').value);</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(!name || isNaN(price) || isNaN(stock)) {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>alert('সঠিক তথ্য দিন!');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>products.push({ id: Date.now(), name, price, stock });</p>
+<p class="p2"><span class="Apple-converted-space">            </span>saveData();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderApp();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('newProdName').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('newProdPrice').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('newProdStock').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function deleteProduct(id) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(currentRole !== 'Admin') {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>alert('দুঃখিত! শুধুমাত্র এডমিন পণ্য ডিলিট করতে পারেন।');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span>products = products.filter(p =&gt; p.id !== id);</p>
+<p class="p2"><span class="Apple-converted-space">            </span>saveData();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderApp();</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function addNewCustomer() {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let name = document.getElementById('getCustName').value;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let phone = document.getElementById('getCustPhone').value;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>let image = document.getElementById('getCustImage').value;</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>if(!name || !phone) {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>alert('নাম ও মোবাইল নম্বর আবশ্যক!');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>return;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">            </span>customers.push({ id: Date.now(), name, phone, image });</p>
+<p class="p2"><span class="Apple-converted-space">            </span>saveData();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>renderApp();</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('getCustName').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('getCustPhone').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById('getCustImage').value = '';</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>function switchTab(tabName) {</p>
+<p class="p2"><span class="Apple-converted-space">            </span>['inventory', 'customers', 'sales'].forEach(t =&gt; {</p>
+<p class="p2"><span class="Apple-converted-space">                </span>document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('hidden');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.remove('border-brand-600', 'text-brand-600');</p>
+<p class="p2"><span class="Apple-converted-space">                </span>document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('border-transparent', 'text-gray-500');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.remove('hidden');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById(`tabBtn${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.add('border-brand-600', 'text-brand-600');</p>
+<p class="p2"><span class="Apple-converted-space">            </span>document.getElementById(`tabBtn${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.remove('border-transparent', 'text-gray-500');</p>
+<p class="p2"><span class="Apple-converted-space">        </span>}</p>
+<p class="p3"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>renderApp();</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p2">&lt;/body&gt;</p>
+<p class="p2">&lt;/html&gt;</p>
+</body>
+</html>
