@@ -1,0 +1,1119 @@
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  LayoutDashboard, ShoppingCart, Boxes, Users, UserCog, BarChart3,
+  Plus, Trash2, Search, Globe, LogOut, Pencil, X, Printer,
+  AlertTriangle, Package, Minus, Receipt, CheckCircle2, RotateCcw,
+  ChevronRight, Store
+} from "lucide-react";
+
+/* ------------------------------------------------------------------ */
+/*  Tokens                                                             */
+/* ------------------------------------------------------------------ */
+
+const C = {
+  bg: "#FBF6EC",
+  surface: "#FFFFFF",
+  surfaceAlt: "#F3EBDA",
+  border: "#E4D6B8",
+  indigo: "#22406B",
+  indigoDark: "#152A47",
+  indigoSoft: "#E8EEF5",
+  red: "#A63D40",
+  redSoft: "#F6E6E5",
+  mustard: "#D9A441",
+  mustardSoft: "#FBF0DA",
+  green: "#4C7A51",
+  greenSoft: "#E8F1E8",
+  text: "#2B2420",
+  muted: "#8A7F6E",
+};
+
+const FONT_DISPLAY = '"Tiro Bangla", "Noto Serif Bengali", Georgia, serif';
+const FONT_BODY = '"Hind Siliguri", "Noto Sans Bengali", "Segoe UI", sans-serif';
+
+function GlobalFonts() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+      * { box-sizing: border-box; }
+      body { -webkit-font-smoothing: antialiased; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-thumb { background: ${C.border}; border-radius: 4px; }
+      button { font-family: inherit; }
+      input, select { font-family: inherit; }
+    `}</style>
+  );
+}
+
+function StitchDivider({ color = C.mustard, opacity = 0.55, height = 5 }) {
+  return (
+    <div
+      style={{
+        height,
+        backgroundImage: `repeating-linear-gradient(90deg, ${color} 0px, ${color} 7px, transparent 7px, transparent 15px)`,
+        opacity,
+      }}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+function money(n) {
+  const v = Number(n) || 0;
+  return "৳" + v.toLocaleString("en-BD", { maximumFractionDigits: 2 });
+}
+
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function fmtDate(iso, lang) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", {
+    year: "numeric", month: "short", day: "2-digit",
+  });
+}
+
+async function storeGet(key, fallback) {
+  try {
+    const r = await window.storage.get(key, true);
+    return r ? JSON.parse(r.value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+async function storeSet(key, value) {
+  try {
+    await window.storage.set(key, JSON.stringify(value), true);
+  } catch (e) {
+    console.error("storage set failed", key, e);
+  }
+}
+
+const SEED_PRODUCTS = [
+  { id: uid(), nameBn: "কটন বেডশিট (কিং)", nameEn: "Cotton Bed Sheet (King)", category: "বেডশিট", price: 950, stock: 24, low: 5 },
+  { id: uid(), nameBn: "কটন বেডশিট (ডবল)", nameEn: "Cotton Bed Sheet (Double)", category: "বেডশিট", price: 750, stock: 30, low: 5 },
+  { id: uid(), nameBn: "শীতের কম্বল", nameEn: "Winter Blanket", category: "কম্বল", price: 1200, stock: 15, low: 4 },
+  { id: uid(), nameBn: "নকশি কাঁথা", nameEn: "Nakshi Kantha Quilt", category: "কাঁথা", price: 2200, stock: 8, low: 2 },
+  { id: uid(), nameBn: "বালিশের কভার (জোড়া)", nameEn: "Pillow Cover (Pair)", category: "বালিশ কভার", price: 320, stock: 40, low: 8 },
+  { id: uid(), nameBn: "মশারি (স্ট্যান্ডার্ড)", nameEn: "Mosquito Net (Standard)", category: "মশারি", price: 650, stock: 18, low: 5 },
+  { id: uid(), nameBn: "তোয়ালে (বড়)", nameEn: "Bath Towel (Large)", category: "তোয়ালে", price: 380, stock: 26, low: 6 },
+  { id: uid(), nameBn: "সোফা কভার (৩ সিট)", nameEn: "Sofa Cover (3-Seat)", category: "সোফা কভার", price: 1450, stock: 10, low: 3 },
+];
+
+const SEED_STAFF = [
+  { id: uid(), name: "মালিক", nameEn: "Owner", role: "admin", pin: "1234" },
+  { id: uid(), name: "রহিম উদ্দিন", nameEn: "Rahim Uddin", role: "salesman", pin: "1111" },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Small UI atoms                                                     */
+/* ------------------------------------------------------------------ */
+
+function Btn({ children, onClick, variant = "primary", icon: Icon, type = "button", disabled, style }) {
+  const base = {
+    display: "inline-flex", alignItems: "center", gap: 8,
+    padding: "10px 16px", borderRadius: 8, fontSize: 14, fontWeight: 600,
+    cursor: disabled ? "not-allowed" : "pointer", border: "1px solid transparent",
+    transition: "opacity .15s, transform .1s", opacity: disabled ? 0.5 : 1,
+    ...style,
+  };
+  const variants = {
+    primary: { background: C.indigo, color: "#fff" },
+    danger: { background: C.red, color: "#fff" },
+    ghost: { background: "transparent", color: C.indigo, border: `1px solid ${C.border}` },
+    mustard: { background: C.mustard, color: C.indigoDark },
+    subtle: { background: C.surfaceAlt, color: C.text },
+  };
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      onMouseDown={(e) => { if (!disabled) e.currentTarget.style.transform = "scale(0.97)"; }}
+      onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+      style={{ ...base, ...variants[variant] }}
+    >
+      {Icon && <Icon size={16} />}
+      {children}
+    </button>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <label style={{ display: "block", marginBottom: 12 }}>
+      <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: C.muted, marginBottom: 5 }}>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const inputStyle = {
+  width: "100%", padding: "9px 12px", borderRadius: 7,
+  border: `1px solid ${C.border}`, fontSize: 14.5, color: C.text,
+  background: "#fff", outline: "none",
+};
+
+function Modal({ title, onClose, children, width = 480 }) {
+  return (
+    <div style={{
+      position: "fixed", inset: 0, background: "rgba(43,36,32,0.45)",
+      display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: 16,
+    }} onClick={onClose}>
+      <div
+        style={{ background: C.surface, borderRadius: 12, width, maxWidth: "100%", maxHeight: "90vh", overflowY: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: `1px solid ${C.border}` }}>
+          <h3 style={{ margin: 0, fontFamily: FONT_DISPLAY, fontSize: 19, color: C.indigoDark }}>{title}</h3>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: C.muted, padding: 4 }}>
+            <X size={20} />
+          </button>
+        </div>
+        <div style={{ padding: 20 }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ label, value, sub, color = C.indigo, bg = C.indigoSoft, icon: Icon }) {
+  return (
+    <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 18, flex: 1, minWidth: 160 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: C.muted }}>{label}</span>
+        <div style={{ background: bg, color, borderRadius: 8, padding: 7, display: "flex" }}>
+          <Icon size={16} />
+        </div>
+      </div>
+      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.text, marginTop: 10 }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function Empty({ text, icon: Icon }) {
+  return (
+    <div style={{ textAlign: "center", padding: "48px 16px", color: C.muted }}>
+      <Icon size={30} style={{ marginBottom: 10, opacity: 0.5 }} />
+      <div style={{ fontSize: 14 }}>{text}</div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Login                                                               */
+/* ------------------------------------------------------------------ */
+
+function Login({ staff, lang, setLang, onLogin }) {
+  const [selected, setSelected] = useState(null);
+  const [pin, setPin] = useState("");
+  const [err, setErr] = useState("");
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+
+  const submit = () => {
+    if (!selected) return;
+    if (pin === selected.pin) {
+      onLogin(selected);
+    } else {
+      setErr(t("ভুল পিন", "Incorrect PIN"));
+    }
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: FONT_BODY }}>
+      <GlobalFonts />
+      <div style={{ width: 400, maxWidth: "100%" }}>
+        <div style={{ textAlign: "center", marginBottom: 22 }}>
+          <div style={{
+            width: 58, height: 58, borderRadius: "50%", background: C.indigo, color: "#fff",
+            display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px",
+          }}>
+            <Store size={28} />
+          </div>
+          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 30, color: C.indigoDark, lineHeight: 1.2 }}>তুলা ঘর</div>
+          <div style={{ fontSize: 13, color: C.muted, marginTop: 2, letterSpacing: 0.3 }}>
+            {t("বেডিং ও হোম টেক্সটাইল, ঠাকুরগাঁও", "Bedding & Home Textile, Thakurgaon")}
+          </div>
+        </div>
+        <StitchDivider />
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 22, marginTop: 18 }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+            <button
+              onClick={() => setLang(lang === "bn" ? "en" : "bn")}
+              style={{ display: "flex", alignItems: "center", gap: 5, background: C.surfaceAlt, border: "none", borderRadius: 20, padding: "5px 12px", fontSize: 12.5, cursor: "pointer", color: C.indigo, fontWeight: 600 }}
+            >
+              <Globe size={13} /> {lang === "bn" ? "English" : "বাংলা"}
+            </button>
+          </div>
+
+          {!selected ? (
+            <>
+              <div style={{ fontSize: 13, fontWeight: 600, color: C.muted, marginBottom: 10 }}>
+                {t("আপনার নাম নির্বাচন করুন", "Select your name")}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {staff.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => { setSelected(s); setErr(""); setPin(""); }}
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "space-between",
+                      padding: "12px 14px", borderRadius: 9, border: `1px solid ${C.border}`,
+                      background: C.bg, cursor: "pointer", textAlign: "left",
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 14.5, color: C.text }}>{lang === "bn" ? s.name : s.nameEn}</div>
+                      <div style={{ fontSize: 11.5, color: C.muted, marginTop: 1 }}>
+                        {s.role === "admin" ? t("এডমিন", "Admin") : t("সেলসম্যান", "Salesman")}
+                      </div>
+                    </div>
+                    <ChevronRight size={16} color={C.muted} />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <button onClick={() => setSelected(null)} style={{ background: "none", border: "none", color: C.indigo, fontSize: 12.5, cursor: "pointer", marginBottom: 12, padding: 0 }}>
+                ← {t("পিছনে যান", "Back")}
+              </button>
+              <div style={{ fontWeight: 700, fontSize: 16, color: C.text, marginBottom: 3 }}>
+                {lang === "bn" ? selected.name : selected.nameEn}
+              </div>
+              <div style={{ fontSize: 12, color: C.muted, marginBottom: 14 }}>
+                {t("৪ ডিজিটের পিন দিন", "Enter your 4-digit PIN")}
+              </div>
+              <input
+                autoFocus
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={(e) => e.key === "Enter" && submit()}
+                style={{ ...inputStyle, fontSize: 20, letterSpacing: 6, textAlign: "center", marginBottom: 10 }}
+                placeholder="••••"
+              />
+              {err && <div style={{ color: C.red, fontSize: 12.5, marginBottom: 10 }}>{err}</div>}
+              <Btn onClick={submit} style={{ width: "100%", justifyContent: "center" }}>
+                {t("লগইন করুন", "Log in")}
+              </Btn>
+            </>
+          )}
+        </div>
+        <div style={{ textAlign: "center", fontSize: 11, color: C.muted, marginTop: 16 }}>
+          {t("ডেমো পিন — মালিক: 1234, রহিম: 1111", "Demo PIN — Owner: 1234, Rahim: 1111")}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sidebar / Shell                                                     */
+/* ------------------------------------------------------------------ */
+
+function Sidebar({ page, setPage, user, lang, setLang, onLogout }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const items = [
+    { key: "dashboard", label: t("ড্যাশবোর্ড", "Dashboard"), icon: LayoutDashboard, roles: ["admin", "salesman"] },
+    { key: "pos", label: t("বিক্রয় (POS)", "Sales (POS)"), icon: ShoppingCart, roles: ["admin", "salesman"] },
+    { key: "inventory", label: t("ইনভেন্টরি", "Inventory"), icon: Boxes, roles: ["admin", "salesman"] },
+    { key: "clients", label: t("ক্লায়েন্ট", "Clients"), icon: Users, roles: ["admin", "salesman"] },
+    { key: "staff", label: t("স্টাফ", "Staff"), icon: UserCog, roles: ["admin"] },
+    { key: "reports", label: t("রিপোর্ট", "Reports"), icon: BarChart3, roles: ["admin"] },
+  ];
+  return (
+    <div style={{
+      width: 230, flexShrink: 0, background: C.indigoDark, color: "#fff",
+      display: "flex", flexDirection: "column", minHeight: "100vh",
+    }}>
+      <div style={{ padding: "22px 20px 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+          <div style={{ width: 34, height: 34, borderRadius: 9, background: C.mustard, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Store size={18} color={C.indigoDark} />
+          </div>
+          <div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 19, lineHeight: 1 }}>তুলা ঘর</div>
+            <div style={{ fontSize: 10, opacity: 0.65, marginTop: 3 }}>{t("ঠাকুরগাঁও", "Thakurgaon")}</div>
+          </div>
+        </div>
+      </div>
+      <div style={{ height: 1, background: "rgba(255,255,255,0.12)" }} />
+      <div style={{ flex: 1, padding: "14px 12px", display: "flex", flexDirection: "column", gap: 3 }}>
+        {items.filter((i) => i.roles.includes(user.role)).map((i) => {
+          const active = page === i.key;
+          return (
+            <button
+              key={i.key}
+              onClick={() => setPage(i.key)}
+              style={{
+                display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 8,
+                border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, textAlign: "left",
+                background: active ? "rgba(217,164,65,0.18)" : "transparent",
+                color: active ? C.mustard : "rgba(255,255,255,0.82)",
+              }}
+            >
+              <i.icon size={17} />
+              {i.label}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ padding: 14, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+        <button
+          onClick={() => setLang(lang === "bn" ? "en" : "bn")}
+          style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.08)", border: "none", borderRadius: 8, padding: "9px 11px", fontSize: 12.5, color: "#fff", cursor: "pointer", marginBottom: 8 }}
+        >
+          <Globe size={14} /> {lang === "bn" ? "English" : "বাংলা"}
+        </button>
+        <div style={{ fontSize: 12.5, opacity: 0.85, padding: "6px 4px 10px" }}>
+          <div style={{ fontWeight: 600 }}>{lang === "bn" ? user.name : user.nameEn}</div>
+          <div style={{ fontSize: 11, opacity: 0.7 }}>{user.role === "admin" ? t("এডমিন", "Admin") : t("সেলসম্যান", "Salesman")}</div>
+        </div>
+        <button
+          onClick={onLogout}
+          style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "rgba(166,61,64,0.25)", border: "none", borderRadius: 8, padding: "9px 11px", fontSize: 13, color: "#fff", cursor: "pointer" }}
+        >
+          <LogOut size={14} /> {t("লগআউট", "Log out")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PageHeader({ title, subtitle, action }) {
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+        <div>
+          <h2 style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.indigoDark, margin: 0 }}>{title}</h2>
+          {subtitle && <div style={{ fontSize: 13, color: C.muted, marginTop: 3 }}>{subtitle}</div>}
+        </div>
+        {action}
+      </div>
+      <div style={{ marginTop: 12 }}><StitchDivider /></div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dashboard                                                           */
+/* ------------------------------------------------------------------ */
+
+function Dashboard({ lang, products, sales, clients, user }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const today = todayISO();
+  const mySales = user.role === "admin" ? sales : sales.filter((s) => s.soldById === user.id);
+  const todaysSales = mySales.filter((s) => s.date === today);
+  const todayTotal = todaysSales.reduce((a, s) => a + s.total, 0);
+  const lowStock = products.filter((p) => p.stock <= p.low);
+  const recent = [...mySales].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
+
+  return (
+    <div>
+      <PageHeader title={t("ড্যাশবোর্ড", "Dashboard")} subtitle={t("আজকের সারসংক্ষেপ", "Today's overview")} />
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 22 }}>
+        <StatCard label={t("আজকের বিক্রয়", "Today's Sales")} value={money(todayTotal)} sub={t(`${todaysSales.length} টি অর্ডার`, `${todaysSales.length} orders`)} icon={Receipt} color={C.indigo} bg={C.indigoSoft} />
+        <StatCard label={t("মোট পণ্য", "Total Products")} value={products.length} sub={t("ইনভেন্টরিতে", "in inventory")} icon={Boxes} color={C.green} bg={C.greenSoft} />
+        <StatCard label={t("কম স্টক", "Low Stock")} value={lowStock.length} sub={t("পণ্য পুনরায় অর্ডার করুন", "products need restock")} icon={AlertTriangle} color={C.red} bg={C.redSoft} />
+        <StatCard label={t("মোট ক্লায়েন্ট", "Total Clients")} value={clients.length} sub={t("নিবন্ধিত", "registered")} icon={Users} color={C.mustard} bg={C.mustardSoft} />
+      </div>
+
+      <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+        <div style={{ flex: "2 1 380px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, color: C.text, marginBottom: 12 }}>{t("সাম্প্রতিক বিক্রয়", "Recent Sales")}</div>
+          {recent.length === 0 ? (
+            <Empty text={t("এখনো কোনো বিক্রয় নেই", "No sales yet")} icon={Receipt} />
+          ) : (
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+              <tbody>
+                {recent.map((s) => (
+                  <tr key={s.id} style={{ borderBottom: `1px solid ${C.border}` }}>
+                    <td style={{ padding: "9px 4px", fontWeight: 600 }}>{s.invoiceNo}</td>
+                    <td style={{ padding: "9px 4px", color: C.muted }}>{s.clientName}</td>
+                    <td style={{ padding: "9px 4px", color: C.muted }}>{fmtDate(s.date, lang)}</td>
+                    <td style={{ padding: "9px 4px", textAlign: "right", fontWeight: 700, color: C.indigo }}>{money(s.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        <div style={{ flex: "1 1 220px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, color: C.text, marginBottom: 12 }}>{t("কম স্টকের পণ্য", "Low Stock Items")}</div>
+          {lowStock.length === 0 ? (
+            <Empty text={t("সব পণ্য পর্যাপ্ত আছে", "All stocked up")} icon={CheckCircle2} />
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {lowStock.map((p) => (
+                <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: C.redSoft, borderRadius: 8, padding: "8px 10px" }}>
+                  <span style={{ fontSize: 13, color: C.text }}>{lang === "bn" ? p.nameBn : p.nameEn}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: C.red }}>{p.stock}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Inventory                                                           */
+/* ------------------------------------------------------------------ */
+
+function ProductForm({ lang, initial, onSave, onCancel }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [f, setF] = useState(initial || { nameBn: "", nameEn: "", category: "", price: "", stock: "", low: 5 });
+  const upd = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <Field label={t("নাম (বাংলা)", "Name (Bangla)")}>
+            <input style={inputStyle} value={f.nameBn} onChange={(e) => upd("nameBn", e.target.value)} />
+          </Field>
+        </div>
+        <div style={{ flex: 1 }}>
+          <Field label={t("নাম (ইংরেজি)", "Name (English)")}>
+            <input style={inputStyle} value={f.nameEn} onChange={(e) => upd("nameEn", e.target.value)} />
+          </Field>
+        </div>
+      </div>
+      <Field label={t("ক্যাটাগরি", "Category")}>
+        <input style={inputStyle} value={f.category} onChange={(e) => upd("category", e.target.value)} placeholder={t("যেমনঃ বেডশিট, কম্বল", "e.g. Bed Sheet, Blanket")} />
+      </Field>
+      <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <Field label={t("মূল্য (৳)", "Price (৳)")}>
+            <input type="number" style={inputStyle} value={f.price} onChange={(e) => upd("price", e.target.value)} />
+          </Field>
+        </div>
+        <div style={{ flex: 1 }}>
+          <Field label={t("স্টক পরিমাণ", "Stock Qty")}>
+            <input type="number" style={inputStyle} value={f.stock} onChange={(e) => upd("stock", e.target.value)} />
+          </Field>
+        </div>
+        <div style={{ flex: 1 }}>
+          <Field label={t("লো-স্টক সীমা", "Low Stock Alert")}>
+            <input type="number" style={inputStyle} value={f.low} onChange={(e) => upd("low", e.target.value)} />
+          </Field>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 6, justifyContent: "flex-end" }}>
+        <Btn variant="ghost" onClick={onCancel}>{t("বাতিল", "Cancel")}</Btn>
+        <Btn onClick={() => {
+          if (!f.nameBn || !f.price) return;
+          onSave({
+            ...f,
+            id: f.id || uid(),
+            price: Number(f.price) || 0,
+            stock: Number(f.stock) || 0,
+            low: Number(f.low) || 0,
+            nameEn: f.nameEn || f.nameBn,
+          });
+        }}>{t("সংরক্ষণ করুন", "Save")}</Btn>
+      </div>
+    </div>
+  );
+}
+
+function Inventory({ lang, products, setProducts, user }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [q, setQ] = useState("");
+  const [modal, setModal] = useState(null); // null | 'new' | product
+  const canEdit = user.role === "admin";
+
+  const filtered = products.filter((p) =>
+    (p.nameBn + p.nameEn + p.category).toLowerCase().includes(q.toLowerCase())
+  );
+
+  const save = (p) => {
+    setProducts((prev) => {
+      const exists = prev.some((x) => x.id === p.id);
+      return exists ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev];
+    });
+    setModal(null);
+  };
+  const remove = (id) => setProducts((prev) => prev.filter((x) => x.id !== id));
+
+  return (
+    <div>
+      <PageHeader
+        title={t("ইনভেন্টরি", "Inventory")}
+        subtitle={t(`${products.length} টি পণ্য`, `${products.length} products`)}
+        action={canEdit && <Btn icon={Plus} onClick={() => setModal("new")}>{t("নতুন পণ্য", "New Product")}</Btn>}
+      />
+      <div style={{ position: "relative", marginBottom: 14, maxWidth: 320 }}>
+        <Search size={15} style={{ position: "absolute", left: 11, top: 11, color: C.muted }} />
+        <input style={{ ...inputStyle, paddingLeft: 34 }} placeholder={t("পণ্য খুঁজুন...", "Search products...")} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, overflow: "hidden" }}>
+        {filtered.length === 0 ? (
+          <Empty text={t("কোনো পণ্য পাওয়া যায়নি", "No products found")} icon={Boxes} />
+        ) : (
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+            <thead>
+              <tr style={{ background: C.surfaceAlt, textAlign: "left" }}>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("নাম", "Name")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("ক্যাটাগরি", "Category")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted, textAlign: "right" }}>{t("মূল্য", "Price")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted, textAlign: "right" }}>{t("স্টক", "Stock")}</th>
+                {canEdit && <th style={{ padding: "10px 14px" }}></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p) => (
+                <tr key={p.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                  <td style={{ padding: "10px 14px", fontWeight: 600 }}>{lang === "bn" ? p.nameBn : p.nameEn}</td>
+                  <td style={{ padding: "10px 14px", color: C.muted }}>{p.category}</td>
+                  <td style={{ padding: "10px 14px", textAlign: "right" }}>{money(p.price)}</td>
+                  <td style={{ padding: "10px 14px", textAlign: "right" }}>
+                    <span style={{
+                      padding: "2px 9px", borderRadius: 20, fontSize: 12, fontWeight: 700,
+                      background: p.stock <= p.low ? C.redSoft : C.greenSoft,
+                      color: p.stock <= p.low ? C.red : C.green,
+                    }}>{p.stock}</span>
+                  </td>
+                  {canEdit && (
+                    <td style={{ padding: "10px 14px", textAlign: "right", whiteSpace: "nowrap" }}>
+                      <button onClick={() => setModal(p)} style={{ background: "none", border: "none", cursor: "pointer", color: C.indigo, padding: 4 }}><Pencil size={15} /></button>
+                      <button onClick={() => remove(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: C.red, padding: 4 }}><Trash2 size={15} /></button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {modal && (
+        <Modal title={modal === "new" ? t("নতুন পণ্য যোগ করুন", "Add New Product") : t("পণ্য সম্পাদনা", "Edit Product")} onClose={() => setModal(null)}>
+          <ProductForm lang={lang} initial={modal === "new" ? null : modal} onSave={save} onCancel={() => setModal(null)} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Clients                                                              */
+/* ------------------------------------------------------------------ */
+
+function ClientForm({ lang, onSave, onCancel }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [f, setF] = useState({ name: "", phone: "", address: "" });
+  return (
+    <div>
+      <Field label={t("নাম", "Name")}><input style={inputStyle} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+      <Field label={t("ফোন নম্বর", "Phone Number")}><input style={inputStyle} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+      <Field label={t("ঠিকানা", "Address")}><input style={inputStyle} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
+      <div style={{ display: "flex", gap: 8, marginTop: 6, justifyContent: "flex-end" }}>
+        <Btn variant="ghost" onClick={onCancel}>{t("বাতিল", "Cancel")}</Btn>
+        <Btn onClick={() => { if (!f.name) return; onSave({ ...f, id: uid(), createdAt: Date.now() }); }}>{t("যোগ করুন", "Add")}</Btn>
+      </div>
+    </div>
+  );
+}
+
+function Clients({ lang, clients, setClients, sales }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [q, setQ] = useState("");
+  const [modal, setModal] = useState(false);
+  const filtered = clients.filter((c) => (c.name + c.phone).toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <div>
+      <PageHeader
+        title={t("ক্লায়েন্ট", "Clients")}
+        subtitle={t(`${clients.length} জন ক্লায়েন্ট`, `${clients.length} clients`)}
+        action={<Btn icon={Plus} onClick={() => setModal(true)}>{t("নতুন ক্লায়েন্ট", "New Client")}</Btn>}
+      />
+      <div style={{ position: "relative", marginBottom: 14, maxWidth: 320 }}>
+        <Search size={15} style={{ position: "absolute", left: 11, top: 11, color: C.muted }} />
+        <input style={{ ...inputStyle, paddingLeft: 34 }} placeholder={t("ক্লায়েন্ট খুঁজুন...", "Search clients...")} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, overflow: "hidden" }}>
+        {filtered.length === 0 ? (
+          <Empty text={t("কোনো ক্লায়েন্ট পাওয়া যায়নি", "No clients found")} icon={Users} />
+        ) : (
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+            <thead>
+              <tr style={{ background: C.surfaceAlt, textAlign: "left" }}>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("নাম", "Name")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("ফোন", "Phone")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("ঠিকানা", "Address")}</th>
+                <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted, textAlign: "right" }}>{t("মোট ক্রয়", "Total Purchases")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((c) => {
+                const total = sales.filter((s) => s.clientId === c.id).reduce((a, s) => a + s.total, 0);
+                return (
+                  <tr key={c.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600 }}>{c.name}</td>
+                    <td style={{ padding: "10px 14px", color: C.muted }}>{c.phone || "—"}</td>
+                    <td style={{ padding: "10px 14px", color: C.muted }}>{c.address || "—"}</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: C.indigo }}>{money(total)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {modal && (
+        <Modal title={t("নতুন ক্লায়েন্ট যোগ করুন", "Add New Client")} onClose={() => setModal(false)}>
+          <ClientForm lang={lang} onSave={(c) => { setClients((p) => [c, ...p]); setModal(false); }} onCancel={() => setModal(false)} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Staff (admin only)                                                  */
+/* ------------------------------------------------------------------ */
+
+function StaffForm({ lang, onSave, onCancel }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [f, setF] = useState({ name: "", nameEn: "", role: "salesman", pin: "" });
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ flex: 1 }}><Field label={t("নাম (বাংলা)", "Name (Bangla)")}><input style={inputStyle} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field></div>
+        <div style={{ flex: 1 }}><Field label={t("নাম (ইংরেজি)", "Name (English)")}><input style={inputStyle} value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} /></Field></div>
+      </div>
+      <Field label={t("ভূমিকা", "Role")}>
+        <select style={inputStyle} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+          <option value="salesman">{t("সেলসম্যান", "Salesman")}</option>
+          <option value="admin">{t("এডমিন", "Admin")}</option>
+        </select>
+      </Field>
+      <Field label={t("৪ ডিজিটের পিন", "4-digit PIN")}>
+        <input style={inputStyle} maxLength={6} value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, "") })} />
+      </Field>
+      <div style={{ display: "flex", gap: 8, marginTop: 6, justifyContent: "flex-end" }}>
+        <Btn variant="ghost" onClick={onCancel}>{t("বাতিল", "Cancel")}</Btn>
+        <Btn onClick={() => { if (!f.name || !f.pin) return; onSave({ ...f, id: uid(), nameEn: f.nameEn || f.name }); }}>{t("যোগ করুন", "Add")}</Btn>
+      </div>
+    </div>
+  );
+}
+
+function Staff({ lang, staff, setStaff, sales, currentUser }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [modal, setModal] = useState(false);
+  const remove = (id) => {
+    if (id === currentUser.id) return;
+    setStaff((prev) => prev.filter((s) => s.id !== id));
+  };
+  return (
+    <div>
+      <PageHeader
+        title={t("স্টাফ ম্যানেজমেন্ট", "Staff Management")}
+        subtitle={t(`${staff.length} জন স্টাফ`, `${staff.length} staff members`)}
+        action={<Btn icon={Plus} onClick={() => setModal(true)}>{t("নতুন স্টাফ", "New Staff")}</Btn>}
+      />
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, overflow: "hidden" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+          <thead>
+            <tr style={{ background: C.surfaceAlt, textAlign: "left" }}>
+              <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("নাম", "Name")}</th>
+              <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>{t("ভূমিকা", "Role")}</th>
+              <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted }}>PIN</th>
+              <th style={{ padding: "10px 14px", fontSize: 12, color: C.muted, textAlign: "right" }}>{t("মোট বিক্রয়", "Total Sales")}</th>
+              <th style={{ padding: "10px 14px" }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {staff.map((s) => {
+              const total = sales.filter((x) => x.soldById === s.id).reduce((a, x) => a + x.total, 0);
+              return (
+                <tr key={s.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                  <td style={{ padding: "10px 14px", fontWeight: 600 }}>{lang === "bn" ? s.name : s.nameEn}</td>
+                  <td style={{ padding: "10px 14px" }}>
+                    <span style={{ padding: "2px 9px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: s.role === "admin" ? C.mustardSoft : C.indigoSoft, color: s.role === "admin" ? "#8a6a1e" : C.indigo }}>
+                      {s.role === "admin" ? t("এডমিন", "Admin") : t("সেলসম্যান", "Salesman")}
+                    </span>
+                  </td>
+                  <td style={{ padding: "10px 14px", color: C.muted, letterSpacing: 2 }}>••••</td>
+                  <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: C.indigo }}>{money(total)}</td>
+                  <td style={{ padding: "10px 14px", textAlign: "right" }}>
+                    {s.id !== currentUser.id && (
+                      <button onClick={() => remove(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: C.red, padding: 4 }}><Trash2 size={15} /></button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {modal && (
+        <Modal title={t("নতুন স্টাফ যোগ করুন", "Add New Staff")} onClose={() => setModal(false)}>
+          <StaffForm lang={lang} onSave={(s) => { setStaff((p) => [s, ...p]); setModal(false); }} onCancel={() => setModal(false)} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  POS / Sales                                                         */
+/* ------------------------------------------------------------------ */
+
+function InvoicePreview({ lang, sale, onClose }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  return (
+    <Modal title={t("ইনভয়েস", "Invoice")} onClose={onClose} width={420}>
+      <div id="invoice-print">
+        <div style={{ textAlign: "center", marginBottom: 10 }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 24, color: C.indigoDark }}>তুলা ঘর</div>
+          <div style={{ fontSize: 12, color: C.muted }}>{t("বেডিং ও হোম টেক্সটাইল, ঠাকুরগাঁও", "Bedding & Home Textile, Thakurgaon")}</div>
+        </div>
+        <StitchDivider />
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, margin: "12px 0", color: C.muted }}>
+          <div>
+            <div><b style={{ color: C.text }}>{t("ইনভয়েস", "Invoice")}:</b> {sale.invoiceNo}</div>
+            <div><b style={{ color: C.text }}>{t("তারিখ", "Date")}:</b> {fmtDate(sale.date, lang)}</div>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <div><b style={{ color: C.text }}>{t("ক্লায়েন্ট", "Client")}:</b> {sale.clientName}</div>
+            <div><b style={{ color: C.text }}>{t("বিক্রয়কারী", "Sold by")}:</b> {sale.soldByName}</div>
+          </div>
+        </div>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, marginBottom: 10 }}>
+          <thead>
+            <tr style={{ borderBottom: `1.5px solid ${C.text}` }}>
+              <th style={{ textAlign: "left", padding: "5px 2px" }}>{t("পণ্য", "Item")}</th>
+              <th style={{ textAlign: "center", padding: "5px 2px" }}>{t("পরিমাণ", "Qty")}</th>
+              <th style={{ textAlign: "right", padding: "5px 2px" }}>{t("দর", "Rate")}</th>
+              <th style={{ textAlign: "right", padding: "5px 2px" }}>{t("মোট", "Total")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sale.items.map((it, idx) => (
+              <tr key={idx} style={{ borderBottom: `1px dashed ${C.border}` }}>
+                <td style={{ padding: "5px 2px" }}>{it.name}</td>
+                <td style={{ padding: "5px 2px", textAlign: "center" }}>{it.qty}</td>
+                <td style={{ padding: "5px 2px", textAlign: "right" }}>{money(it.price)}</td>
+                <td style={{ padding: "5px 2px", textAlign: "right" }}>{money(it.qty * it.price)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{ marginLeft: "auto", width: 190, fontSize: 13 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}><span style={{ color: C.muted }}>{t("সাবটোটাল", "Subtotal")}</span><span>{money(sale.subtotal)}</span></div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}><span style={{ color: C.muted }}>{t("ছাড়", "Discount")}</span><span>−{money(sale.discount)}</span></div>
+          <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderTop: `1.5px solid ${C.text}`, fontWeight: 700, fontSize: 15.5, color: C.indigo }}><span>{t("সর্বমোট", "Total")}</span><span>{money(sale.total)}</span></div>
+        </div>
+        <StitchDivider height={4} opacity={0.4} />
+        <div style={{ textAlign: "center", fontSize: 11.5, color: C.muted, marginTop: 10 }}>{t("কেনাকাটার জন্য ধন্যবাদ!", "Thank you for shopping with us!")}</div>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+        <Btn variant="ghost" onClick={onClose}>{t("বন্ধ করুন", "Close")}</Btn>
+        <Btn icon={Printer} onClick={() => window.print()}>{t("প্রিন্ট", "Print")}</Btn>
+      </div>
+    </Modal>
+  );
+}
+
+function POS({ lang, products, setProducts, clients, setClients, sales, setSales, user, meta, setMeta }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const [q, setQ] = useState("");
+  const [cart, setCart] = useState([]); // {productId, name, price, qty}
+  const [clientId, setClientId] = useState("walkin");
+  const [discount, setDiscount] = useState(0);
+  const [newClientOpen, setNewClientOpen] = useState(false);
+  const [lastSale, setLastSale] = useState(null);
+
+  const filtered = products.filter((p) => (p.nameBn + p.nameEn + p.category).toLowerCase().includes(q.toLowerCase()));
+
+  const addToCart = (p) => {
+    setCart((prev) => {
+      const exists = prev.find((c) => c.productId === p.id);
+      if (exists) {
+        return prev.map((c) => (c.productId === p.id ? { ...c, qty: Math.min(c.qty + 1, p.stock) } : c));
+      }
+      return [...prev, { productId: p.id, name: lang === "bn" ? p.nameBn : p.nameEn, price: p.price, qty: 1, maxStock: p.stock }];
+    });
+  };
+  const changeQty = (id, delta) => {
+    setCart((prev) => prev.map((c) => c.productId === id ? { ...c, qty: Math.max(1, Math.min(c.qty + delta, c.maxStock)) } : c).filter((c) => c.qty > 0));
+  };
+  const removeItem = (id) => setCart((prev) => prev.filter((c) => c.productId !== id));
+
+  const subtotal = cart.reduce((a, c) => a + c.qty * c.price, 0);
+  const total = Math.max(0, subtotal - (Number(discount) || 0));
+  const client = clientId === "walkin" ? null : clients.find((c) => c.id === clientId);
+
+  const completeSale = () => {
+    if (cart.length === 0) return;
+    const invoiceNo = `TG-${todayISO().replace(/-/g, "")}-${String(meta.counter).padStart(3, "0")}`;
+    const sale = {
+      id: uid(),
+      invoiceNo,
+      date: todayISO(),
+      createdAt: Date.now(),
+      clientId: client ? client.id : null,
+      clientName: client ? client.name : t("ওয়াক-ইন কাস্টমার", "Walk-in Customer"),
+      items: cart.map((c) => ({ name: c.name, qty: c.qty, price: c.price })),
+      subtotal,
+      discount: Number(discount) || 0,
+      total,
+      soldById: user.id,
+      soldByName: lang === "bn" ? user.name : user.nameEn,
+    };
+    setSales((prev) => [sale, ...prev]);
+    setProducts((prev) => prev.map((p) => {
+      const item = cart.find((c) => c.productId === p.id);
+      return item ? { ...p, stock: Math.max(0, p.stock - item.qty) } : p;
+    }));
+    setMeta((m) => ({ ...m, counter: m.counter + 1 }));
+    setLastSale(sale);
+    setCart([]);
+    setDiscount(0);
+    setClientId("walkin");
+  };
+
+  return (
+    <div>
+      <PageHeader title={t("বিক্রয় / POS", "Sales / POS")} subtitle={t("নতুন বিক্রয় তৈরি করুন", "Create a new sale")} />
+      <div style={{ display: "flex", gap: 18, alignItems: "flex-start", flexWrap: "wrap" }}>
+        {/* Product picker */}
+        <div style={{ flex: "2 1 380px" }}>
+          <div style={{ position: "relative", marginBottom: 12 }}>
+            <Search size={15} style={{ position: "absolute", left: 11, top: 11, color: C.muted }} />
+            <input style={{ ...inputStyle, paddingLeft: 34 }} placeholder={t("পণ্য খুঁজুন...", "Search products...")} value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
+            {filtered.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => p.stock > 0 && addToCart(p)}
+                disabled={p.stock === 0}
+                style={{
+                  textAlign: "left", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10,
+                  padding: 12, cursor: p.stock === 0 ? "not-allowed" : "pointer", opacity: p.stock === 0 ? 0.5 : 1,
+                }}
+              >
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text, marginBottom: 4 }}>{lang === "bn" ? p.nameBn : p.nameEn}</div>
+                <div style={{ fontSize: 11.5, color: C.muted, marginBottom: 6 }}>{p.category}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontWeight: 700, color: C.indigo, fontSize: 14 }}>{money(p.price)}</span>
+                  <span style={{ fontSize: 11, color: p.stock <= p.low ? C.red : C.muted }}>{t("স্টক", "Stock")}: {p.stock}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Cart */}
+        <div style={{ flex: "1 1 320px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 16, position: "sticky", top: 16 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10, display: "flex", alignItems: "center", gap: 7 }}><ShoppingCart size={16} color={C.indigo} /> {t("কার্ট", "Cart")}</div>
+
+          <Field label={t("ক্লায়েন্ট", "Client")}>
+            <div style={{ display: "flex", gap: 6 }}>
+              <select style={inputStyle} value={clientId} onChange={(e) => setClientId(e.target.value)}>
+                <option value="walkin">{t("ওয়াক-ইন কাস্টমার", "Walk-in Customer")}</option>
+                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <Btn variant="subtle" onClick={() => setNewClientOpen(true)} style={{ padding: "9px 11px" }}><Plus size={15} /></Btn>
+            </div>
+          </Field>
+
+          {cart.length === 0 ? (
+            <Empty text={t("কার্ট খালি", "Cart is empty")} icon={ShoppingCart} />
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "10px 0" }}>
+              {cart.map((c) => (
+                <div key={c.productId} style={{ display: "flex", alignItems: "center", gap: 6, background: C.bg, borderRadius: 8, padding: "7px 9px" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</div>
+                    <div style={{ fontSize: 11.5, color: C.muted }}>{money(c.price)} × {c.qty}</div>
+                  </div>
+                  <button onClick={() => changeQty(c.productId, -1)} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 5, cursor: "pointer", padding: 3 }}><Minus size={12} /></button>
+                  <span style={{ fontSize: 12.5, width: 16, textAlign: "center" }}>{c.qty}</span>
+                  <button onClick={() => changeQty(c.productId, 1)} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 5, cursor: "pointer", padding: 3 }}><Plus size={12} /></button>
+                  <button onClick={() => removeItem(c.productId)} style={{ background: "none", border: "none", cursor: "pointer", color: C.red, padding: 3 }}><Trash2 size={13} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <Field label={t("ছাড় (৳)", "Discount (৳)")}>
+            <input type="number" style={inputStyle} value={discount} onChange={(e) => setDiscount(e.target.value)} />
+          </Field>
+
+          <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 10, marginTop: 6 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.muted, padding: "2px 0" }}><span>{t("সাবটোটাল", "Subtotal")}</span><span>{money(subtotal)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 700, color: C.indigo, padding: "6px 0" }}><span>{t("সর্বমোট", "Total")}</span><span>{money(total)}</span></div>
+          </div>
+          <Btn onClick={completeSale} disabled={cart.length === 0} style={{ width: "100%", justifyContent: "center", marginTop: 6 }} icon={CheckCircle2}>
+            {t("বিক্রয় সম্পন্ন করুন", "Complete Sale")}
+          </Btn>
+        </div>
+      </div>
+
+      {newClientOpen && (
+        <Modal title={t("নতুন ক্লায়েন্ট যোগ করুন", "Add New Client")} onClose={() => setNewClientOpen(false)}>
+          <ClientForm lang={lang} onSave={(c) => { setClients((p) => [c, ...p]); setClientId(c.id); setNewClientOpen(false); }} onCancel={() => setNewClientOpen(false)} />
+        </Modal>
+      )}
+      {lastSale && <InvoicePreview lang={lang} sale={lastSale} onClose={() => setLastSale(null)} />}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reports (admin)                                                      */
+/* ------------------------------------------------------------------ */
+
+function Reports({ lang, sales, products }) {
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+  const last7 = useMemo(() => {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const iso = d.toISOString().slice(0, 10);
+      const total = sales.filter((s) => s.date === iso).reduce((a, s) => a + s.total, 0);
+      days.push({ iso, total });
+    }
+    return days;
+  }, [sales]);
+  const maxVal = Math.max(1, ...last7.map((d) => d.total));
+
+  const topProducts = useMemo(() => {
+    const map = {};
+    sales.forEach((s) => s.items.forEach((it) => {
+      map[it.name] = (map[it.name] || 0) + it.qty;
+    }));
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  }, [sales]);
+
+  const totalRevenue = sales.reduce((a, s) => a + s.total, 0);
+  const totalOrders = sales.length;
+  const avgOrder = totalOrders ? totalRevenue / totalOrders : 0;
+
+  return (
+    <div>
+      <PageHeader title={t("রিপোর্ট", "Reports")} subtitle={t("গত ৭ দিনের ট্রেন্ড", "Last 7 days trend")} />
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 22 }}>
+        <StatCard label={t("মোট রাজস্ব", "Total Revenue")} value={money(totalRevenue)} icon={BarChart3} />
+        <StatCard label={t("মোট অর্ডার", "Total Orders")} value={totalOrders} icon={Receipt} color={C.green} bg={C.greenSoft} />
+        <StatCard label={t("গড় অর্ডার মূল্য", "Avg. Order Value")} value={money(avgOrder)} icon={Package} color={C.mustard} bg={C.mustardSoft} />
+      </div>
+
+      <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+        <div style={{ flex: "2 1 380px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>{t("দৈনিক বিক্রয়", "Daily Sales")}</div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 140 }}>
+            {last7.map((d) => (
+              <div key={d.iso} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
+                <div style={{ fontSize: 10.5, color: C.muted, marginBottom: 4 }}>{d.total > 0 ? money(d.total) : ""}</div>
+                <div style={{ width: "70%", height: `${Math.max(4, (d.total / maxVal) * 100)}%`, background: C.indigo, borderRadius: "4px 4px 0 0" }} />
+                <div style={{ fontSize: 10.5, color: C.muted, marginTop: 6 }}>{new Date(d.iso).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "short" })}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ flex: "1 1 220px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>{t("জনপ্রিয় পণ্য", "Top Products")}</div>
+          {topProducts.length === 0 ? <Empty text={t("কোনো ডেটা নেই", "No data yet")} icon={BarChart3} /> : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {topProducts.map(([name, qty]) => (
+                <div key={name} style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                  <span style={{ color: C.text }}>{name}</span>
+                  <span style={{ fontWeight: 700, color: C.indigo }}>{qty} {t("পিস", "pcs")}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  App shell                                                            */
+/* ------------------------------------------------------------------ */
+
+export default function App() {
+  const [loading, setLoading] = useState(true);
+  const [lang, setLang] = useState("bn");
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState("dashboard");
+
+  const [products, setProducts] = useState([]);
+  const [clients, setClients] = useState([]);
+  const [sales, setSales] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [meta, setMeta] = useState({ counter: 1 });
+
+  useEffect(() => {
+    (async () => {
+      const [p, c, s, st, m] = await Promise.all([
+        storeGet("shop:products", SEED_PRODUCTS),
+        storeGet("shop:clients", []),
+        storeGet("shop:sales", []),
+        storeGet("shop:staff", SEED_STAFF),
+        storeGet("shop:meta", { counter: 1 }),
+      ]);
+      setProducts(p); setClients(c); setSales(s); setStaff(st); setMeta(m);
+      setLoading(false);
+    })();
+  }, []);
+
+  useEffect(() => { if (!loading) storeSet("shop:products", products); }, [products, loading]);
+  useEffect(() => { if (!loading) storeSet("shop:clients", clients); }, [clients, loading]);
+  useEffect(() => { if (!loading) storeSet("shop:sales", sales); }, [sales, loading]);
+  useEffect(() => { if (!loading) storeSet("shop:staff", staff); }, [staff, loading]);
+  useEffect(() => { if (!loading) storeSet("shop:meta", meta); }, [meta, loading]);
+
+  const t = (bn, en) => (lang === "bn" ? bn : en);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: C.bg, fontFamily: FONT_BODY, color: C.muted }}>
+        <GlobalFonts />
+        {t("লোড হচ্ছে...", "Loading...")}
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login staff={staff} lang={lang} setLang={setLang} onLogin={(u) => { setUser(u); setPage("dashboard"); }} />;
+  }
+
+  const pageProps = { lang, products, setProducts, clients, setClients, sales, setSales, staff, setStaff, user, meta, setMeta };
+
+  return (
+    <div style={{ display: "flex", minHeight: "100vh", background: C.bg, fontFamily: FONT_BODY, color: C.text }}>
+      <GlobalFonts />
+      <Sidebar page={page} setPage={setPage} user={user} lang={lang} setLang={setLang} onLogout={() => setUser(null)} />
+      <div style={{ flex: 1, padding: "26px 30px", minWidth: 0 }}>
+        {page === "dashboard" && <Dashboard {...pageProps} />}
+        {page === "pos" && <POS {...pageProps} />}
+        {page === "inventory" && <Inventory {...pageProps} />}
+        {page === "clients" && <Clients {...pageProps} />}
+        {page === "staff" && user.role === "admin" && <Staff {...pageProps} currentUser={user} />}
+        {page === "reports" && user.role === "admin" && <Reports {...pageProps} />}
+      </div>
+    </div>
+  );
+}
